@@ -1,0 +1,11 @@
+ローカルビジュアライザのtoolsを移動
+
+pahcer init -p ahc<???> -o <min|max> -l cpp < |-i>
+
+pahcer run --freeze-best-scores
+
+・ビジュアライザパス
+\\wsl.localhost\Ubuntu\home\eevee\project\kyopro\ahc???\tools\out
+
+・Optunaを使ってパラメータチューニングするとき
+uv run optimize.py
