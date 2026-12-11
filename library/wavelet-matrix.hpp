@@ -11,14 +11,14 @@ struct bit_vector {
     u32 n, zeros;
 
     inline u32 get(u32 i) const { return u32(block[i / w] >> (i % w)) & 1u; }
-    inline void set(u32 i) { block[i / w] |= 1LL << (i % w); }
+    inline void set(u32 i) { block[i / w] |= u64(1) << (i % w); }
 
     bit_vector() {}
     bit_vector(int _n) { init(_n); }
     __attribute__((optimize("O3", "unroll-loops"))) void init(int _n) {
         n = zeros = _n;
-        block.resize(n / w + 1, 0);
-        count.resize(block.size(), 0);
+        block.assign(n / w + 1, 0);
+        count.assign(block.size(), 0);
     }
 
     __attribute__((target("popcnt"))) void build() {
@@ -43,11 +43,16 @@ struct WaveletMatrix {
     vector<T> a;
     vector<bit_vector> bv;
 
-    WaveletMatrix(u32 _n) : n(max<u32>(_n, 1)), a(n) {}
+    // 要素は非負整数。set() 後は build() を呼ぶ。
+    WaveletMatrix(u32 _n) : n(_n), lg(0), a(n) {}
     WaveletMatrix(const vector<T>& _a) : n(_a.size()), a(_a) { build(); }
 
     __attribute__((optimize("O3"))) void build() {
-        lg = __lg(max<T>(*max_element(begin(a), end(a)), 1)) + 1;
+        n = a.size();
+        if (a.empty()) { lg = 0; bv.clear(); return; }
+        for (const auto& x : a) assert(x >= 0);
+        lg = bit_width(static_cast<make_unsigned_t<T>>(*max_element(begin(a), end(a))));
+        lg = max(lg, 1);
         bv.assign(lg, n);
         vector<T> cur = a, nxt(n);
         for (int h = lg - 1; h >= 0; --h) {
@@ -112,7 +117,10 @@ struct WaveletMatrix {
 
     // count i s.t. (l <= i < r) && (v[i] < upper)
     int range_freq(int l, int r, T upper) {
-        if (upper >= (T(1) << lg)) return r - l;
+        if (upper <= 0 || l == r) return 0;
+        using U = make_unsigned_t<T>;
+        // 符号ビットへのシフトや、型のビット幅以上のシフトを避ける。
+        if (lg < numeric_limits<U>::digits && (static_cast<U>(upper) >> lg)) return r - l;
         int ret = 0;
         for (int h = lg - 1; h >= 0; --h) {
             bool f = (upper >> h) & 1;
