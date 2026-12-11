@@ -24,6 +24,7 @@ public:
     }
     /*a,bを連結する*/
     void merge(ll a,ll b,bool is_a_leader=true){
+        if(root(a)==root(b))return;
         a=root(a);b=root(b);
         if(S[a]<=S[b]){
             P[b]=a;
