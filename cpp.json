@@ -81,9 +81,10 @@
 			"/* op: モノイドの演算 */",
 			"S_type op(S_type a, S_type b) { return max(a, b); }",
 			"/* e: opの単位元 */",
-			"S_type e() { return 0; }",
+			"// 最小値は空区間用の番兵として予約する。加算結果は型の範囲内に収める。",
+			"S_type e() { return numeric_limits<S_type>::lowest(); }",
 			"/* mapping: fをxに作用させる */",
-			"S_type mapping(F_type f, S_type x) { return x + f; }",
+			"S_type mapping(F_type f, S_type x) { return x == e() ? e() : x + f; }",
 			"/* composition: f(g(x))に対応する作用素 */",
 			"F_type composition(F_type f, F_type g) { return f + g; }",
 			"/* id: mappingの恒等写像 */",
@@ -91,7 +92,7 @@
 			"",
 			"lazy_segtree<",
 			"\tS_type, op, e, F_type, mapping, composition, id",
-			"> lseg(${0:N});"
+			"> lseg(vector<S_type>(${0:N}, S_type(0)));"
 		]
 	},
 
