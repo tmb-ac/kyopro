@@ -2,7 +2,7 @@
 # kyopro
 
 [![tmb の AtCoder Rating](https://badges.riever.dev/atcoder/tmb.svg)](https://atcoder.jp/users/tmb)
-[![AtCoder Heuristic Contest](https://img.shields.io/badge/AtCoder-Heuristic_Contest-008080)](#ahc)
+[![tmb の AtCoder Heuristic Rating](https://atrating.baoshuo.dev/rating?username=tmb&type=heuristic&style=flat)](https://atcoder.jp/users/tmb?contestType=heuristic)
 [![GNU C++23](https://img.shields.io/badge/GNU-C%2B%2B23-00599C)](#実行方法)
 
 **考える時間を増やすための，競技プログラミングの道具箱．**
