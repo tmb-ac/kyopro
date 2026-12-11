@@ -48,8 +48,8 @@ public:
 			if(l <= range[now].first && range[now].second <= r) {
 				ret = op(ret, data[now]);
 			} else if(max(range[now].first, l) <= min(range[now].second, r)) {
+				s.push(2 * now + 2); // スタックなので右から積み、左から処理する
 				s.push(2 * now + 1);
-				s.push(2 * now + 2);
 			}
 		}
 		return ret;
