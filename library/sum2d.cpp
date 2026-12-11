@@ -21,7 +21,7 @@ public:
         ret+=sum[x_r  ][y_r  ];
         ret-=sum[x_l-1][y_r  ];
         ret-=sum[x_r  ][y_l-1];
-        ret-=sum[x_l-1][y_l-1];
+        ret+=sum[x_l-1][y_l-1];
         return ret;
     }
 };
