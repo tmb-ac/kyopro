@@ -1,6 +1,10 @@
 (Codex が生成した README.md)
 # kyopro
 
+[![AtCoder Algorithm](https://img.shields.io/badge/AtCoder-Algorithm-005BAC)](#アルゴリズム実装)
+[![AtCoder Heuristic Contest](https://img.shields.io/badge/AtCoder-Heuristic_Contest-008080)](#ahc)
+[![GNU C++23](https://img.shields.io/badge/GNU-C%2B%2B23-00599C)](#実行方法)
+
 **考える時間を増やすための，競技プログラミングの道具箱．**
 
 C++のアルゴリズム実装，VS Codeスニペット，AHC向けの探索テンプレートをまとめています．
