@@ -1330,7 +1330,7 @@
 			"\t\tauto it = st.lower_bound({l, numeric_limits<ll>::min()});",
 			"",
 			"\t\tif (it != st.begin()) {",
-			"\t\t\tauto prev = prev(it);",
+			"\t\t\tauto prev = std::prev(it);",
 			"\t\t\tif (prev->second >= l ||",
 			"\t\t\t\t(merge_adjacent && l != numeric_limits<ll>::min() &&",
 			"\t\t\t\t prev->second == l - 1)) it = prev;",
@@ -1358,7 +1358,7 @@
 			"\t\tresult.inserted = interval{l, r};",
 			"\t\treturn result;",
 			"\t}",
-			"};",
+			"};"
 		],
 	},
 
