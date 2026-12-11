@@ -168,7 +168,7 @@ struct ChminChmaxNode {
         using value_type = ValueType;
         value_type operator()(node_type *x) const { return x->m_min1; }
         value_type operator()(value_type x, value_type y) const {
-            return min(x, y);
+            return std::min(x, y);
         }
     };
 
@@ -176,7 +176,7 @@ struct ChminChmaxNode {
         using value_type = ValueType;
         value_type operator()(node_type *x) const { return x->m_max1; }
         value_type operator()(value_type x, value_type y) const {
-            return max(x, y);
+            return std::max(x, y);
         }
     };
 
@@ -207,6 +207,7 @@ struct ChminChmaxNode {
     }
 
     void set(ValueType val) {
+        m_inc = 0;
         m_sum = val;
         m_max1 = val, m_max2 = min, m_max_cnt = 1;
         m_min1 = val, m_min2 = max, m_min_cnt = 1;
@@ -241,29 +242,29 @@ struct ChminChmaxNode {
         m_sum = lchild->m_sum + rchild->m_sum;
         if (lchild->m_max1 == rchild->m_max1) {
             m_max1 = lchild->m_max1;
-            m_max2 = max(lchild->m_max2, rchild->m_max2);
+            m_max2 = std::max(lchild->m_max2, rchild->m_max2);
             m_max_cnt = lchild->m_max_cnt + rchild->m_max_cnt;
         } else if (lchild->m_max1 > rchild->m_max1) {
             m_max1 = lchild->m_max1;
             m_max_cnt = lchild->m_max_cnt;
-            m_max2 = max(lchild->m_max2, rchild->m_max1);
+            m_max2 = std::max(lchild->m_max2, rchild->m_max1);
         } else {
             m_max1 = rchild->m_max1;
             m_max_cnt = rchild->m_max_cnt;
-            m_max2 = max(lchild->m_max1, rchild->m_max2);
+            m_max2 = std::max(lchild->m_max1, rchild->m_max2);
         }
         if (lchild->m_min1 == rchild->m_min1) {
             m_min1 = lchild->m_min1;
-            m_min2 = min(lchild->m_min2, rchild->m_min2);
+            m_min2 = std::min(lchild->m_min2, rchild->m_min2);
             m_min_cnt = lchild->m_min_cnt + rchild->m_min_cnt;
         } else if (lchild->m_min1 < rchild->m_min1) {
             m_min1 = lchild->m_min1;
             m_min_cnt = lchild->m_min_cnt;
-            m_min2 = min(lchild->m_min2, rchild->m_min1);
+            m_min2 = std::min(lchild->m_min2, rchild->m_min1);
         } else {
             m_min1 = rchild->m_min1;
             m_min_cnt = rchild->m_min_cnt;
-            m_min2 = min(lchild->m_min1, rchild->m_min2);
+            m_min2 = std::min(lchild->m_min1, rchild->m_min2);
         }
     }
 
@@ -285,16 +286,18 @@ template <typename ValueType, typename CountType = int32_t, typename SumType = i
 using ChminChmaxAddTree = Tree<ChminChmaxNode<ValueType, CountType, SumType>>;
 }
 
-using namespace SegmentTreeBeats;
-using Tree = ChminChmaxAddTree<ll>;
-using node = Tree::node;
+inline void beats_example() {
+    using Tree = SegmentTreeBeats::ChminChmaxAddTree<long long>;
+    using node = Tree::node;
 
+    vector<long long> A = {1, 2, 3};
+    int n = A.size();
     Tree t(A.begin(), A.end());
 
-    // [left, right]に区間演算
-    t.add(left, right, node::Add{2});
-    t.add(left, right, node::Chmin{7});
-    t.add(left, right, node::Chmax{6});
+    // [0, n - 1]に区間演算
+    t.add(0, n - 1, node::Add{2});
+    t.add(0, n - 1, node::Chmin{7});
+    t.add(0, n - 1, node::Chmax{6});
 
     auto sum = t.query<node::SumGetter>(0, n - 1);
     auto mn = t.query<node::MinGetter>(0, n - 1);
@@ -303,24 +306,4 @@ using node = Tree::node;
     for (int i = 0; i < n; i++) cout << ' ' << t.query(i);
     cout << endl;
 
-int main() {
-    ll n, q;
-    cin >> n;
-    SegmentTreeBeats::ChminChmaxAddTree<int64_t> S(n, [](auto...) {
-        ll x;
-        cin >> x;
-        return x;
-    });
-    cin >> q;
-    using Node = decltype(S)::node;
-    while (q--) {
-        auto sum = S.query<Node::SumGetter>(0, n - 1);
-        uint32_t l, r;
-        int64_t b;
-        cin >> l >> r >> b;
-        S.add(--l, --r, Node::Add{-b});
-        S.add(l, r, Node::Chmax{0});
-        cout << sum - S.query<Node::SumGetter>(0, n - 1) << endl;
-    }
-    return 0;
 }
