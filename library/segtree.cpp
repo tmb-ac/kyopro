@@ -12,61 +12,61 @@ type e(void){return INT64_MAX;}
 
 class segtree{
 private:
-    ll N;
-    vector<type>tree;
+	ll N;
+	vector<type>tree;
 public:
-    /*0-indexed,1-indexed両対応*/
-    segtree(ll tree_size){
-        N=tree_size;
-        tree.resize(2*(N+1),e());
-    }
-    /*全体にopを適用する*/
-    type all_prod(void){return tree[1];}
-    /*[l,r)の区間演算*/
-    type prod(ll l,ll r){
-        l+=N;r+=N;
-        type res;
-        type left=e();
-        type right=e();
-        while(l<r){
-            if(l%2==1){left=op(left,tree[l]);l++;}
-            if(r%2==1){r--;right=op(tree[r],right);}
-            l/=2;r/=2;
-        }
-        res=op(left,right);
-        return res;
-    }
-    /*idに値valを代入する*/
-    void set(ll id,type val){
-        id+=N;
-        tree[id]=val;
-        while(id>1){
-            id/=2;
-            tree[id]=op(tree[2*id],tree[2*id+1]);
-        }
-    }
-    /*idの値を取得する*/
-    type get(ll id){return tree[N+id];}
+	/*0-indexed,1-indexed両対応*/
+	segtree(ll tree_size){
+		N=tree_size;
+		tree.resize(2*(N+1),e());
+	}
+	/*全体にopを適用する*/
+	type all_prod(void){return tree[1];}
+	/*[l,r)の区間演算*/
+	type prod(ll l,ll r){
+		l+=N;r+=N;
+		type res;
+		type left=e();
+		type right=e();
+		while(l<r){
+			if(l%2==1){left=op(left,tree[l]);l++;}
+			if(r%2==1){r--;right=op(tree[r],right);}
+			l/=2;r/=2;
+		}
+		res=op(left,right);
+		return res;
+	}
+	/*idに値valを代入する*/
+	void set(ll id,type val){
+		id+=N;
+		tree[id]=val;
+		while(id>1){
+			id/=2;
+			tree[id]=op(tree[2*id],tree[2*id+1]);
+		}
+	}
+	/*idの値を取得する*/
+	type get(ll id){return tree[N+id];}
 };
 
 int main(void){
-    ll N,Q;
-    ll A[500009];
-    ll L[500009];
-    ll R[500009];
+	ll N,Q;
+	ll A[500009];
+	ll L[500009];
+	ll R[500009];
 
-    ll i,j,k;
+	ll i,j,k;
 
-    cin>>N>>Q;
+	cin>>N>>Q;
 
-    segtree seg(N);
-    rep(i,N){
-        cin>>A[i];
-        seg.set(i,A[i]);
-    }
-    rep(i,Q)cin>>L[i]>>R[i];
+	segtree seg(N);
+	rep(i,N){
+		cin>>A[i];
+		seg.set(i,A[i]);
+	}
+	rep(i,Q)cin>>L[i]>>R[i];
 
-    rep(i,Q)cout<<seg.prod(L[i],R[i])<<endl;
+	rep(i,Q)cout<<seg.prod(L[i],R[i])<<endl;
 
-    return 0;
+	return 0;
 }
