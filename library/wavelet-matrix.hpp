@@ -43,10 +43,12 @@ struct WaveletMatrix {
 	vector<T> a;
 	vector<bit_vector> bv;
 
-	// 要素は非負整数。set() 後は build() を呼ぶ。
-	WaveletMatrix(u32 _n) : n(_n), lg(0), a(n) {}
-	WaveletMatrix(const vector<T>& _a) : n(_a.size()), a(_a) { build(); }
+	/// @param length 要素数．各要素は 0 で初期化される．問い合わせの前に build() を呼ぶ．
+	WaveletMatrix(u32 length) : n(length), lg(0), a(n) {}
+	/// @param A 非負整数の配列．構築直後から問い合わせできる．
+	WaveletMatrix(const vector<T>& A) : n(A.size()), a(A) { build(); }
 
+	/// 配列から検索用の表を作る．set() を呼んだ後は再構築する．
 	__attribute__((optimize("O3"))) void build() {
 		n = a.size();
 		if (a.empty()) { lg = 0; bv.clear(); return; }
@@ -66,9 +68,11 @@ struct WaveletMatrix {
 		return;
 	}
 
-	void set(u32 i, const T& x) {
-		assert(x >= 0);
-		a[i] = x;
+	/// @param index 更新する添字（0-indexed）．
+	/// @param value 設定する非負整数．
+	void set(u32 index, const T& value) {
+		assert(value >= 0);
+		a[index] = value;
 	}
 
 	inline pair<u32, u32> succ0(int l, int r, int h) const {
@@ -82,74 +86,95 @@ struct WaveletMatrix {
 		return make_pair(l + zeros - l0, r + zeros - r0);
 	}
 
-	// return a[k]
-	T access(u32 k) const {
+	/// @param index 取得する添字（0-indexed）．
+	/// @return 指定した添字の値．
+	T access(u32 index) const {
 		T ret = 0;
 		for (int h = lg - 1; h >= 0; --h) {
-			u32 f = bv[h].get(k);
+			u32 f = bv[h].get(index);
 			ret |= f ? T(1) << h : 0;
-			k = f ? bv[h].rank1(k) + bv[h].zeros : bv[h].rank0(k);
+			index = f ? bv[h].rank1(index) + bv[h].zeros : bv[h].rank0(index);
 		}
 		return ret;
 	}
 
-	// k-th (0-indexed) smallest number in a[l, r)
-	T kth_smallest(u32 l, u32 r, u32 k) const {
+	/// @param left 区間の左端（含む，0-indexed）．
+	/// @param right 区間の右端（含まない）．
+	/// @param rank 小さい順での順位（0-indexed，right-left 未満）．
+	/// @return 区間内で小さい順に並べたときの rank 番目の値．
+	T kth_smallest(u32 left, u32 right, u32 rank) const {
 		T res = 0;
 		for (int h = lg - 1; h >= 0; --h) {
-			u32 l0 = bv[h].rank0(l), r0 = bv[h].rank0(r);
-			if (k < r0 - l0)
-				l = l0, r = r0;
+			u32 l0 = bv[h].rank0(left), r0 = bv[h].rank0(right);
+			if (rank < r0 - l0)
+				left = l0, right = r0;
 			else {
-				k -= r0 - l0;
+				rank -= r0 - l0;
 				res |= (T)1 << h;
-				l += bv[h].zeros - l0;
-				r += bv[h].zeros - r0;
+				left += bv[h].zeros - l0;
+				right += bv[h].zeros - r0;
 			}
 		}
 		return res;
 	}
 
-	// k-th (0-indexed) largest number in a[l, r)
-	T kth_largest(int l, int r, int k) {
-		return kth_smallest(l, r, r - l - k - 1);
+	/// @param left 区間の左端（含む，0-indexed）．
+	/// @param right 区間の右端（含まない）．
+	/// @param rank 大きい順での順位（0-indexed，right-left 未満）．
+	/// @return 区間内で大きい順に並べたときの rank 番目の値．
+	T kth_largest(int left, int right, int rank) {
+		return kth_smallest(left, right, right - left - rank - 1);
 	}
 
-	// count i s.t. (l <= i < r) && (v[i] < upper)
-	int range_freq(int l, int r, T upper) {
-		if (upper <= 0 || l == r) return 0;
+	/// @param left 区間の左端（含む，0-indexed）．
+	/// @param right 区間の右端（含まない）．
+	/// @param upper 値の上限（含まない）．
+	/// @return upper 未満の要素数．
+	int range_freq(int left, int right, T upper) {
+		if (upper <= 0 || left == right) return 0;
 		using U = make_unsigned_t<T>;
 		// 符号ビットへのシフトや、型のビット幅以上のシフトを避ける。
-		if (lg < numeric_limits<U>::digits && (static_cast<U>(upper) >> lg)) return r - l;
+		if (lg < numeric_limits<U>::digits && (static_cast<U>(upper) >> lg)) return right - left;
 		int ret = 0;
 		for (int h = lg - 1; h >= 0; --h) {
 			bool f = (upper >> h) & 1;
-			u32 l0 = bv[h].rank0(l), r0 = bv[h].rank0(r);
+			u32 l0 = bv[h].rank0(left), r0 = bv[h].rank0(right);
 			if (f) {
 				ret += r0 - l0;
-				l += bv[h].zeros - l0;
-				r += bv[h].zeros - r0;
+				left += bv[h].zeros - l0;
+				right += bv[h].zeros - r0;
 			} else {
-				l = l0;
-				r = r0;
+				left = l0;
+				right = r0;
 			}
 		}
 		return ret;
 	}
 
-	int range_freq(int l, int r, T lower, T upper) {
-		return range_freq(l, r, upper) - range_freq(l, r, lower);
+	/// @param left 区間の左端（含む，0-indexed）．
+	/// @param right 区間の右端（含まない）．
+	/// @param lower 値の下限（含む）．
+	/// @param upper 値の上限（含まない，lower 以上）．
+	/// @return 値が [lower,upper) に入る要素数．
+	int range_freq(int left, int right, T lower, T upper) {
+		return range_freq(left, right, upper) - range_freq(left, right, lower);
 	}
 
-	// max v[i] s.t. (l <= i < r) && (v[i] < upper)
-	T prev_value(int l, int r, T upper) {
-		int cnt = range_freq(l, r, upper);
-		return cnt == 0 ? T(-1) : kth_smallest(l, r, cnt - 1);
+	/// @param left 区間の左端（含む，0-indexed）．
+	/// @param right 区間の右端（含まない）．
+	/// @param upper 値の上限（含まない）．
+	/// @return upper 未満の最大値．該当する値がなければ T(-1)．
+	T prev_value(int left, int right, T upper) {
+		int cnt = range_freq(left, right, upper);
+		return cnt == 0 ? T(-1) : kth_smallest(left, right, cnt - 1);
 	}
 
-	// min v[i] s.t. (l <= i < r) && (lower <= v[i])
-	T next_value(int l, int r, T lower) {
-		int cnt = range_freq(l, r, lower);
-		return cnt == r - l ? T(-1) : kth_smallest(l, r, cnt);
+	/// @param left 区間の左端（含む，0-indexed）．
+	/// @param right 区間の右端（含まない）．
+	/// @param lower 値の下限（含む）．
+	/// @return lower 以上の最小値．該当する値がなければ T(-1)．
+	T next_value(int left, int right, T lower) {
+		int cnt = range_freq(left, right, lower);
+		return cnt == right - left ? T(-1) : kth_smallest(left, right, cnt);
 	}
 };

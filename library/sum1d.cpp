@@ -8,16 +8,21 @@ private:
 	ll x;
 	vector<ll>sum;
 public:
-	sum1d(vector<ll>a,ll dim1){
-		x=dim1;sum=a;
+	/// @param A 1-indexed の入力配列．各軸の添字 0 は 0 で埋める．
+	/// @param x_size x 軸の要素数（添字 0 を除く）．
+	sum1d(vector<ll>A,ll x_size){
+		x=x_size;sum=A;
 		ll i,j;
 		rep(i,x)sum[i+1]+=sum[i];
 	}
-	ll get_sum(ll x_l,ll x_r){
-		if(x_l<=0||x<x_r)return INT64_MAX;
+	/// @param first 区間の下端（含む，1-indexed）．
+	/// @param last 区間の上端（含む，1-indexed）．
+	/// @return 指定範囲の総和．いずれかの下端が 0 以下，または上端が軸の要素数を超える場合は INT64_MAX．
+	ll get_sum(ll first,ll last){
+		if(first<=0||x<last)return INT64_MAX;
 		ll ret=0;
-		ret+=sum[x_r  ];
-		ret-=sum[x_l-1];
+		ret+=sum[last  ];
+		ret-=sum[first-1];
 		return ret;
 	}
 };

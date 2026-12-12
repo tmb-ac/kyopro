@@ -8,26 +8,37 @@ private:
 	ll x,y,z;
 	vector<vector<vector<ll>>>sum;
 public:
-	sum3d(vector<vector<vector<ll>>>a,ll dim1,ll dim2,ll dim3){
-		x=dim1;y=dim2;z=dim3;sum=a;
+	/// @param A 1-indexed の入力配列．各軸の添字 0 は 0 で埋める．
+	/// @param x_size x 軸の要素数（添字 0 を除く）．
+	/// @param y_size y 軸の要素数（添字 0 を除く）．
+	/// @param z_size z 軸の要素数（添字 0 を除く）．
+	sum3d(vector<vector<vector<ll>>>A,ll x_size,ll y_size,ll z_size){
+		x=x_size;y=y_size;z=z_size;sum=A;
 		ll i,j,k;
 		rep(i,x)rep(j,y+1)rep(k,z+1)sum[i+1][j][k]+=sum[i][j][k];
 		rep(i,x+1)rep(j,y)rep(k,z+1)sum[i][j+1][k]+=sum[i][j][k];
 		rep(i,x+1)rep(j,y+1)rep(k,z)sum[i][j][k+1]+=sum[i][j][k];
 	}
-	ll get_sum(ll xl,ll xr,ll yl,ll yr,ll zl,ll zr){
-		if(xl<=0||x<xr)return INT64_MAX;
-		if(yl<=0||y<yr)return INT64_MAX;
-		if(zl<=0||z<zr)return INT64_MAX;
+	/// @param x_first x 軸の下端（含む，1-indexed）．
+	/// @param x_last x 軸の上端（含む，1-indexed）．
+	/// @param y_first y 軸の下端（含む，1-indexed）．
+	/// @param y_last y 軸の上端（含む，1-indexed）．
+	/// @param z_first z 軸の下端（含む，1-indexed）．
+	/// @param z_last z 軸の上端（含む，1-indexed）．
+	/// @return 指定範囲の総和．いずれかの下端が 0 以下，または上端が軸の要素数を超える場合は INT64_MAX．
+	ll get_sum(ll x_first,ll x_last,ll y_first,ll y_last,ll z_first,ll z_last){
+		if(x_first<=0||x<x_last)return INT64_MAX;
+		if(y_first<=0||y<y_last)return INT64_MAX;
+		if(z_first<=0||z<z_last)return INT64_MAX;
 		ll ret=0;
-		ret+=sum[xr  ][yr  ][zr  ];
-		ret-=sum[xl-1][yr  ][zr  ];
-		ret-=sum[xr  ][yl-1][zr  ];
-		ret-=sum[xr  ][yr  ][zl-1];
-		ret+=sum[xl-1][yl-1][zr  ];
-		ret+=sum[xr  ][yl-1][zl-1];
-		ret+=sum[xl-1][yr  ][zl-1];
-		ret-=sum[xl-1][yl-1][zl-1];
+		ret+=sum[x_last  ][y_last  ][z_last  ];
+		ret-=sum[x_first-1][y_last  ][z_last  ];
+		ret-=sum[x_last  ][y_first-1][z_last  ];
+		ret-=sum[x_last  ][y_last  ][z_first-1];
+		ret+=sum[x_first-1][y_first-1][z_last  ];
+		ret+=sum[x_last  ][y_first-1][z_first-1];
+		ret+=sum[x_first-1][y_last  ][z_first-1];
+		ret-=sum[x_first-1][y_first-1][z_first-1];
 		return ret;
 	}
 };

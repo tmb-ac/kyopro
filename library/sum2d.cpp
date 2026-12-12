@@ -8,20 +8,28 @@ private:
 	ll x,y;
 	vector<vector<ll>>sum;
 public:
-	sum2d(vector<vector<ll>>a,ll dim1,ll dim2){
-		x=dim1;y=dim2;sum=a;
+	/// @param A 1-indexed の入力配列．各軸の添字 0 は 0 で埋める．
+	/// @param x_size x 軸の要素数（添字 0 を除く）．
+	/// @param y_size y 軸の要素数（添字 0 を除く）．
+	sum2d(vector<vector<ll>>A,ll x_size,ll y_size){
+		x=x_size;y=y_size;sum=A;
 		ll i,j;
 		rep(i,x)rep(j,y+1)sum[i+1][j]+=sum[i][j];
 		rep(i,x+1)rep(j,y)sum[i][j+1]+=sum[i][j];
 	}
-	ll get_sum(ll x_l,ll x_r,ll y_l,ll y_r){
-		if(x_l<=0||x<x_r)return INT64_MAX;
-		if(y_l<=0||y<y_r)return INT64_MAX;
+	/// @param x_first x 軸の下端（含む，1-indexed）．
+	/// @param x_last x 軸の上端（含む，1-indexed）．
+	/// @param y_first y 軸の下端（含む，1-indexed）．
+	/// @param y_last y 軸の上端（含む，1-indexed）．
+	/// @return 指定範囲の総和．いずれかの下端が 0 以下，または上端が軸の要素数を超える場合は INT64_MAX．
+	ll get_sum(ll x_first,ll x_last,ll y_first,ll y_last){
+		if(x_first<=0||x<x_last)return INT64_MAX;
+		if(y_first<=0||y<y_last)return INT64_MAX;
 		ll ret=0;
-		ret+=sum[x_r  ][y_r  ];
-		ret-=sum[x_l-1][y_r  ];
-		ret-=sum[x_r  ][y_l-1];
-		ret+=sum[x_l-1][y_l-1];
+		ret+=sum[x_last  ][y_last  ];
+		ret-=sum[x_first-1][y_last  ];
+		ret-=sum[x_last  ][y_first-1];
+		ret+=sum[x_first-1][y_first-1];
 		return ret;
 	}
 };

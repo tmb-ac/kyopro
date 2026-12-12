@@ -32,6 +32,11 @@ struct naive_convolution {
  * 計算量は O(M(d) log n)
  * d := deg(Q)
  * M(d) := 次数 d の多項式同士の畳み込みにかかる計算量
+ * @param p 分子 P の係数列（低次から順）．末尾のゼロを除いた長さは q より短いこと．
+ * @param q 分母 Q の係数列（低次から順）．定数項は 0 以外．
+ * @param n 求める係数の次数．
+ * @param convolve 2つの係数列から積の係数列を返す関数．
+ * @return P(x)/Q(x) の x^n の係数．
  */
 template <class T, class Convolution>
 T bostan_mori(std::vector<T> p, std::vector<T> q,
@@ -71,6 +76,10 @@ T bostan_mori(std::vector<T> p, std::vector<T> q,
 	return p.empty() ? T{} : p[0] / q[0];
 }
 
+/// @param p 分子 P の係数列（低次から順）．末尾のゼロを除いた長さは q より短いこと．
+/// @param q 分母 Q の係数列（低次から順）．定数項は 0 以外．
+/// @param n 求める係数の次数．
+/// @return P(x)/Q(x) の x^n の係数．
 template <class T>
 T bostan_mori(std::vector<T> p, std::vector<T> q,
 			  unsigned long long n) {
