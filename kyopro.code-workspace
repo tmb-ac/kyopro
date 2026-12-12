@@ -1,0 +1,18 @@
+{
+	"folders": [
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"files.associations": {
+			"**/kyopro/cpp.json": "snippets"
+		},
+		"json.schemas": [
+			{
+				"fileMatch": ["/cpp.json"],
+				"url": "vscode://schemas/snippets"
+			}
+		]
+	}
+}
