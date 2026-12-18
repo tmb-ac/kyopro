@@ -27,7 +27,7 @@ C++のアルゴリズム実装，VS Codeスニペット，AHC向けの探索テ�
 | 数列・多項式 | [Bostan–Mori](library/bostan_mori.hpp) | 有理形式の母関数の係数計算 |
 | 集合 | [Union-Find](library/dsu.cpp) / [ポテンシャル付き](library/dsu_potential.cpp) / [モノイド付き](library/dsu_monoid.cpp) | 連結成分と付加情報の管理 |
 | 数学 | [modint](library/modint.cpp) / [行列累乗](library/matrix_power.cpp) | 剰余演算・行列による遷移 |
-| 累積和 | [1次元](library/sum1d.cpp) / [2次元](library/sum2d.cpp) / [3次元](library/sum3d.cpp) | 領域内の集計 |
+| 累積和 | [1次元](library/sum1d.cpp) / [2次元](library/sum2d.cpp) / [3次元](library/sum3d.cpp) / [任意次元](library/sumnd.hpp) | 領域内の集計 |
 | 幾何 | [長方形の和集合の面積](library/Area_of_Union_of_Rectangles.cpp) | 複数の長方形が覆う面積 |
 
 実装全体は [`library/`](library/) にあります．整理・作成途中のコードは [`library/todo/`](library/todo/) に分けています．
@@ -43,6 +43,24 @@ C++のアルゴリズム実装，VS Codeスニペット，AHC向けの探索テ�
 - [ ] **素因数分解・約数列挙** — 試し割り，最小素因数テーブル
 - [ ] **Trie・Binary Trie** — 接頭辞の個数，追加・削除，XOR最小値・最大値
 - [ ] **Fenwick Tree** — ACLの使用例，転倒数の計算例
+
+### 任意次元累積和の使い方
+
+`sumnd<T>` は各軸の長さを指定して生成し，点の値を加算してから `build()` を一度だけ呼びます．
+既存の1〜3次元累積和とは異なり，座標は0-indexedで区間の両端を含みます．
+
+```cpp
+sumnd<ll> sum({3,4,5}); // 各軸の長さ
+sum.add({1,2,3},7);
+sum.build();
+ll ans=sum.get_sum({0,1,2},{2,3,4}); // 7
+ll pref=sum.get_prefix({1,2,3}); // 7
+```
+
+最後の軸が最も速く変化する順に平坦化します．各軸の長さが10なら，6桁の整数をそのまま添字として `add_flat(i,v)`，`get_prefix_flat(i)` に渡せます．
+次元数を `D`，全軸のサイズの積を `M` とすると，空間計算量は O(M+D)，構築は O(DM)，領域和の取得は O(D+2^D)，平坦化済みの累積和取得は O(1) です．
+
+提出時は `sumnd` スニペットを展開してください．数値型は総和と包除原理の計算結果が収まる型を指定します．
 
 ### 全方位木DPの使い方
 
